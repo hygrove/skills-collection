@@ -37,19 +37,26 @@
 > `extended-thinking` / `vs-dep` / `general-fast-vue` / `ydfc` 是**你自己写的**；`ub-mode` 是你**引入并裁剪整合**的社区规则集（来源与授权见第五节脚注）。
 > 这 5 个和下面那套"别人家的"严格分开，互不影响。
 
-### 2）Matt Pocock 技能集（38 个，简体中文，来自社区）
+### 2）Matt Pocock 技能集（36 个，简体中文，来自社区）
 中文版仓库：git@github.com:vinvcn/mattpocock-skills-zh-CN.git（同步基线 v1.3.2）
 
 这一套来自 Matt Pocock 开源的 `skills` 合集，覆盖**写代码、审代码、做架构、管 issue、教学**等场景。
-共 38 个技能，全部为简体中文本地化版本；**技能名、命令、标签、文件路径与上游保持一致，不加 `-zh` 后缀**，以免破坏技能之间的互相调用和逐字契约。
+共 36 个技能，全部为简体中文本地化版本；**技能名、命令、标签、文件路径与上游保持一致，不加 `-zh` 后缀**，以免破坏技能之间的互相调用和逐字契约。
+
+上游共 40 个（27 正式 + 9 实验 + 4 低频），本仓库收录 36 个，剔除的 4 个及原因：
+
+- **依赖 Claude Code 生态、在 WorkBuddy 跑不通（2 个）**：`claude-handoff`（直接调 `claude --bg`）、`git-guardrails-claude-code`（写 `.claude/settings.json` 的 hooks）
+- **上游未发布且无任何技能引用（2 个）**：`perfect-docs`、`software-factory`
+
+本仓库的中文版经过逐技能比对审查（对照上游 40 个英文原文），已修正：`chief-of-staff` 按上游当前版重译（恢复 4 条委派引用边）、`diagnosing-bugs` / `grilling` / `prototype` 补充中文口语触发词、`scaffold-exercises` / `migrate-to-shoehorn` / `setup-ts-deep-modules` 降低中英混排密度。
 
 - 正式技能 27 个：`engineering/` 20 个 + `productivity/` 7 个
-- 实验性技能 7 个（`in-progress/`，beta，可能随时变更）：`chief-of-staff`、`claude-handoff`、`loop-me`、`setup-ts-deep-modules`、`writing-beats`、`writing-fragments`、`writing-shape`
-- 低频工具 4 个（`misc/`）：`git-guardrails-claude-code`、`migrate-to-shoehorn`、`scaffold-exercises`、`setup-pre-commit`
+- 实验性技能 6 个（`in-progress/`，beta，可能随时变更）：`chief-of-staff`、`loop-me`、`setup-ts-deep-modules`、`writing-beats`、`writing-fragments`、`writing-shape`
+- 低频工具 3 个（`misc/`）：`migrate-to-shoehorn`、`scaffold-exercises`、`setup-pre-commit`
 
 导航技能用 `ask-matt`（见第四节），上游不再提供独立的 menu 技能。
 
-> **仓库技能总数 43 个** = 你的 5 个（4 个原创 + 1 个引入整合）+ Matt 中文技能 38 个。
+> **仓库技能总数 41 个** = 你的 5 个（4 个原创 + 1 个引入整合）+ Matt 中文技能 36 个。
 
 ---
 
@@ -127,7 +134,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 或者自然语言也行："用一下 grill-me 技能"。
 
-> 38 个里"召唤型"有 23 个，全背下来不现实。**解决办法：用 `ask-matt` 当导航。**
+> 36 个里"召唤型"有 22 个，全背下来不现实。**解决办法：用 `ask-matt` 当导航。**
 
 ### 强烈推荐：用 `ask-matt` 当导航
 
@@ -135,7 +142,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 - 你**只记它一个名字**即可。
 - 遇到场景不知道用哪个，直接问它："我要做 X，该用哪个技能？"
-- 它会从 38 个里挑出**唯一最合适**的那个，并告诉你该怎么叫它。
+- 它会从 36 个里挑出**唯一最合适**的那个，并告诉你该怎么叫它。
 
 **新手最小配置（记 3 个就够用）：**
 1. `ask-matt` —— 导航，问它"用哪个"
@@ -160,7 +167,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 > `ub-mode` 是**引入并裁剪整合**的社区规则集（源自 [@poteto](https://github.com/poteto) 的 `poteto-mode`/`pstack`，配套工具为 [unclebob/crapper](https://github.com/unclebob/crapper)、[dryer](https://github.com/unclebob/dryer)、[mutator](https://github.com/unclebob/mutator)），仓库内保留其 MIT LICENSE（版权归 Robert C. Martin）。
 
-### Matt Pocock 技能集 · 自动触发（15 个，场景对上 AI 自己跑）
+### Matt Pocock 技能集 · 自动触发（14 个，场景对上 AI 自己跑）
 
 | 技能名 | 一句话用途 |
 |--------|------------|
@@ -175,12 +182,11 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 | `tdd` | 测试驱动开发 |
 | `wizard` | 生成引导人填密钥 / 配置的交互式 bash 向导 |
 | `writing-for-agents` | 给 agent 写文档的写法规范 |
-| `git-guardrails-claude-code` | 给 Claude Code 装危险 git 命令护栏 hooks（`misc/` 低频） |
 | `migrate-to-shoehorn` | 把测试里的 `as` 断言迁到 shoehorn（`misc/` 低频） |
 | `scaffold-exercises` | 生成练习目录骨架并过 lint（`misc/` 低频） |
 | `setup-pre-commit` | 配 Husky + lint-staged + 类型检查 + 测试（`misc/` 低频） |
 
-### Matt Pocock 技能集 · 手动召唤（23 个，必须点名 `/技能名` 才跑）
+### Matt Pocock 技能集 · 手动召唤（22 个，必须点名 `/技能名` 才跑）
 
 | 技能名 | 一句话用途 | 你可以直接说的触发短语 |
 |--------|------------|------------------------|
@@ -201,7 +207,6 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 | `to-questionnaire` | 把答不清的决策变成问卷发给别人填 | "做个问卷" |
 | `wait-what` | 用大白话重述你没看懂的那条消息 | "没看懂，重说" |
 | `chief-of-staff` | 幕僚长：编排多个子代理 + 用 wiki 记住跨会话经验（beta） | "帮我打理这件事" |
-| `claude-handoff` | 把当前对话交给新的后台 Claude 会话接手（beta，需 `claude --bg`） | "交给后台接着做" |
 | `loop-me` | 多轮 grilling，把你身上的工作流打磨成可执行的 workflow spec（beta） | "帮我把这个流程问清楚" |
 | `setup-ts-deep-modules` | 给 TS 仓库接 dependency-cruiser，强制"深模块"边界（beta） | "给这个仓库配深模块检查" |
 | `writing-beats` | 把素材塑造成一段"节拍旅程"式的文章（beta） | "按节拍写这篇文章" |
@@ -224,8 +229,8 @@ skills-collection/
     ├── ask-matt/             # Matt 技能 · 中文（导航）
     ├── code-review/          # Matt 技能 · 中文（engineering 20 个 + productivity 7 个）
     ├── ...                   # 其余 Matt 正式技能，名字与上游一致、无 -zh 后缀
-    ├── chief-of-staff/       # Matt 实验性技能（in-progress 7 个，beta）
-    ├── git-guardrails-claude-code/  # Matt 低频工具（misc 4 个）
+    ├── chief-of-staff/       # Matt 实验性技能（in-progress 6 个，beta）
+    ├── setup-pre-commit/     # Matt 低频工具（misc 3 个）
     └── （每个技能文件夹里：SKILL.md + 可能的 references/ 等）
 ```
 

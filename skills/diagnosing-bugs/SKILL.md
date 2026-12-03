@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: 面向棘手缺陷和性能回退的诊断循环。适用于用户说 “diagnose” / “debug this”，或报告某些东西 broken、throwing、failing、slow 时。
+description: 面向棘手缺陷和性能回退的诊断循环。适用于用户说「diagnose」/「debug this」/「诊断一下」/「调试一下」，或报告某样东西坏了、报错、抛异常、失败、跑不动、变慢（broken / throwing / failing / slow）时。
 ---
 
 # 诊断缺陷
