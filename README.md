@@ -151,6 +151,10 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 其余的，等真实场景撞上了，问导航技能就知道用哪个了。
 
+> **在线速查表**：不想翻这份 README 时，直接看
+> <https://www.workbuddy.cn/space/d/leY11Vw6aITjZGM75MwrV5>
+> ——36 个技能按「要点名 / 自动跑」两栏列全，每个都写了"它是干嘛的"和"什么时候用"。
+
 ---
 
 ## 五、完整技能清单
