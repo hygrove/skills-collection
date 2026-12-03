@@ -3,8 +3,8 @@
 门禁脚本自身的回归测试（verify_gate.py 的反向测试）。
 
 一个只会报 PASS 的门禁等于没有门禁。本脚本用内置样例模块造出各类坏代码，
-逐个确认 verify_gate.py 能抓到并以非零退出码失败；同时确认三类"不该抓"的
-代码仍然通过（防止门禁误伤）。
+逐个确认 verify_gate.py 能抓到并以非零退出码失败；同时确认不该抓的代码
+仍然通过（防止门禁误伤）。
 
 用法：
     python verify_gate_selftest.py                # 用内置样例自检
@@ -162,6 +162,22 @@ def build_cases():
         mutated = _inject_after_docstring(GOOD, '    _x = "C:/tmp\\x41.txt"\n')
         return (mutated, "歧义转义", [], {}) if mutated else None
 
+    def m_escape_u():
+        # \\u0041 是合法的 4 位十六进制转义，语法不报错，必须靠检查项拦下
+        mutated = _inject_after_docstring(GOOD, '    _x = "C:/tmp\\u0041.txt"\n')
+        return (mutated, "歧义转义", [], {}) if mutated else None
+
+    def m_escape_named():
+        # \\N{...} 同理：语法合法，但路径里出现反斜杠就该拦
+        mutated = _inject_after_docstring(
+            GOOD, '    _x = "C:/tmp\\N{LATIN SMALL LETTER A}.txt"\n')
+        return (mutated, "歧义转义", [], {}) if mutated else None
+
+    def m_raw_win_path():
+        # raw 字符串里写单反斜杠 Windows 路径：语法合法，转贴到参数面板仍危险
+        mutated = _inject_after_docstring(GOOD, '    _p = r"C:\\Users\\admin"\n')
+        return (mutated, "反斜杠路径", [], {}) if mutated else None
+
     def m_win_path():
         mutated = _inject_after_docstring(GOOD, '    _p = "C:\\\\tmp\\\\a.txt"\n')
         return (mutated, "反斜杠路径", [], {}) if mutated else None
@@ -213,6 +229,9 @@ def build_cases():
         ("docstring 缺项", m_docstring, "fail"),
         ("中文标识符", m_cn_ident, "fail"),
         ("歧义转义", m_escape, "fail"),
+        ("歧义转义 \\u", m_escape_u, "fail"),
+        ("歧义转义 \\N", m_escape_named, "fail"),
+        ("raw 字符串反斜杠路径", m_raw_win_path, "fail"),
         ("Windows 反斜杠路径", m_win_path, "fail"),
         ("默认参数是容器", m_container_default, "fail"),
         ("默认参数含逗号", m_comma_default, "fail"),

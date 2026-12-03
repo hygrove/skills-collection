@@ -25,6 +25,7 @@
 输出统一为 UTF-8 友好文本，避免中文 Windows 下 GBK 控制台崩溃。
 """
 import ast
+import inspect
 import io
 import os
 import re
@@ -131,6 +132,9 @@ def strip_shell(source):
 
     保留行号：被剥离的行替换为空行，这样 AST 与 traceback 的行号
     仍与交付文件一致（门禁3 需要按行号区分"函数自己 raise"还是"底层库 raise"）。
+
+    这是唯一实现：runner 在运行时通过 inspect.getsource 注入本函数源码，
+    不再保留副本，避免两处逻辑漂移。
     """
     out, skipping = [], False
     for line in source.splitlines():
@@ -256,7 +260,7 @@ def docstring_text(fn):
 def check_escapes(src):
     """按 tokenize 的真实字符串字面量检查歧义转义。
 
-    判据：非 raw 字符串里出现 `\\U` 或 `\\x`，且该反斜杠前面是偶数个连续
+    判据：非 raw 字符串里出现 `\\U` / `\\u` / `\\x` / `\\N`，且该反斜杠前面是偶数个连续
     反斜杠（即它确实是转义起始符）。`\\\\U`（字面反斜杠+U）视为安全。
     """
     risky = []
@@ -271,7 +275,7 @@ def check_escapes(src):
         prefix = re.match(r"[A-Za-z]*", text).group(0).lower()
         if "r" in prefix:
             continue
-        for m in re.finditer(r"\\[Ux]", text):
+        for m in re.finditer(r"\\[UuxN]", text):
             i = m.start()
             n = 0
             j = i - 1
@@ -286,18 +290,31 @@ def check_escapes(src):
 
 
 def check_windows_paths(src):
-    """只看字符串字面量里的 Windows 反斜杠路径（注释不算）。"""
+    """只看字符串字面量里的 Windows 反斜杠路径（注释不算）。
+
+    普通字符串里路径写成双反斜杠会报；raw 字符串里写成单反斜杠同样报——
+    两者转贴到影刀参数面板都会被改写，SKILL 的规则统一是「路径写正斜杠」。
+    """
     found = []
     try:
         tokens = list(tokenize.generate_tokens(io.StringIO(src).readline))
     except (tokenize.TokenError, IndentationError, SyntaxError):
         return found
-    pattern = re.compile(r"[A-Za-z]:\\\\|\\\\\\\\[A-Za-z0-9._-]+\\\\")
+    # 普通字符串：源码里路径是双反斜杠
+    escaped = re.compile(r"[A-Za-z]:\\\\|\\\\\\\\[A-Za-z0-9._-]+\\\\")
+    # raw 字符串：源码里路径是单反斜杠（前缀 r 让它合法，但转贴仍危险）
+    raw_drive = re.compile(r"[A-Za-z]:\\[A-Za-z0-9._-]")
+    raw_unc = re.compile(r"\\\\[A-Za-z0-9._-]+\\[A-Za-z0-9._-]+")
     for tok in tokens:
         if tok.type != tokenize.STRING:
             continue
-        for m in pattern.finditer(tok.string):
-            found.append((tok.start[0] + tok.string[:m.start()].count("\n"), m.group(0)))
+        prefix = re.match(r"[A-Za-z]*", tok.string).group(0).lower()
+        patterns = [escaped]
+        if "r" in prefix:
+            patterns.extend([raw_drive, raw_unc])
+        for pattern in patterns:
+            for m in pattern.finditer(tok.string):
+                found.append((tok.start[0] + tok.string[:m.start()].count("\n"), m.group(0)))
     return found
 
 
@@ -464,26 +481,7 @@ import os
 import sys
 
 
-def strip_shell(source):
-    out, skipping = [], False
-    for line in source.splitlines():
-        t = line.strip()
-        if t.startswith("import xbot") or t.startswith("from xbot import") \
-           or t.startswith("from .import package") or t.startswith("from .package import"):
-            out.append("")
-            continue
-        if line.startswith("def main(args)"):
-            skipping = True
-            out.append("")
-            continue
-        if skipping:
-            if t == "" or line.startswith((" ", "\t")):
-                out.append("")
-                continue
-            skipping = False
-        out.append(line)
-    return "\n".join(out)
-
+__STRIP_SHELL_SRC__
 
 def flag_value(argv, flag, default=None):
     if flag in argv:
@@ -776,7 +774,7 @@ def main(argv=None):
                  str(api_problems[:3]) if api_problems else "")
 
     risky = check_escapes(src)
-    report.check("无歧义转义（反斜杠U / 反斜杠x 需在 raw 字符串内）",
+    report.check("无歧义转义（反斜杠 U/u/x/N 需在 raw 字符串内）",
                  len(risky) == 0, "可疑 %d 处: %s" % (len(risky), risky[:3]))
 
     win_paths = check_windows_paths(src)
@@ -805,7 +803,9 @@ def main(argv=None):
                 fh.write(src.encode("utf-8"))
         runner = os.path.join(tmp_dir, "_ydfc_runner.py")
         with open(runner, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(RUNNER)
+            # 单一来源：把本文件的 strip_shell 实现注入 runner，避免两处逻辑漂移。
+            fh.write(RUNNER.replace("__STRIP_SHELL_SRC__",
+                                    inspect.getsource(strip_shell)))
 
         targets = [f.name for f in new_fns]
         if only_fn:
