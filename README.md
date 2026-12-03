@@ -2,7 +2,7 @@
 
 > 这是一个给 AI 助手 装"技能/插件"的仓库。
 > 把平时跨机器、跨项目能复用的技能集中在这里，换电脑或重装时，拉下来复制一下就能用。
-> 技能均按 Agent Skills 开放规范编写（`SKILL.md` + 可选 `assets/`、`references/`），除 WorkBuddy 外，Claude Code、Cursor、Codex、Gemini CLI 等也能直接装入各自的 skills 目录使用。
+> 技能均按 Agent Skills 开放规范编写（`SKILL.md` + 可选 `assets/`、`references/`），**不绑定任何一家平台**——Claude Code、Cursor、Codex、Gemini CLI 等主流 AI 工具，只要能读各自的 skills 目录，复制进去就能用。
 
 ---
 
@@ -10,7 +10,7 @@
 
 用大白话讲：**技能就是一份写给 AI 看的"操作说明书"**。
 
-- 比如你平时跟 WorkBuddy 说话，它是凭"常识"在答。
+- 比如你平时跟 AI 助手聊天，它是凭"常识"在答。
 - 当你装了一个技能，就相当于塞给它一本**专项手册**（比如"怎么严酷地拷问一个方案""怎么把对话整理成开发工单"）。
 - 装好之后，AI 要么**你点名让它用**，要么**它自己看场景自动用**。
 
@@ -37,57 +37,65 @@
 > `extended-thinking` / `vs-dep` / `general-fast-vue` / `ydfc` 是**你自己写的**；`ub-mode` 是你**引入并裁剪整合**的社区规则集（来源与授权见第五节脚注）。
 > 这 5 个和下面那套"别人家的"严格分开，互不影响。
 
-### 2）Matt Pocock 技能集（36 个，简体中文，来自社区）
+### 2）Matt Pocock 技能集（38 个，简体中文，来自社区）
 中文版仓库：git@github.com:vinvcn/mattpocock-skills-zh-CN.git（同步基线 v1.3.2）
 
 这一套来自 Matt Pocock 开源的 `skills` 合集，覆盖**写代码、审代码、做架构、管 issue、教学**等场景。
-共 36 个技能，全部为简体中文本地化版本；**技能名、命令、标签、文件路径与上游保持一致，不加 `-zh` 后缀**，以免破坏技能之间的互相调用和逐字契约。
+共 38 个技能，全部为简体中文本地化版本；**技能名、命令、标签、文件路径与上游保持一致，不加 `-zh` 后缀**，以免破坏技能之间的互相调用和逐字契约。
 
-上游共 40 个（27 正式 + 9 实验 + 4 低频），本仓库收录 36 个，剔除的 4 个及原因：
+上游共 40 个（`engineering` 20 + `productivity` 7 + `in-progress` 9 + `misc` 4），本仓库收录 38 个，只剔除 2 个「上游未发布、且没有任何其它技能引用」的：`perfect-docs`、`software-factory`。
 
-- **依赖 Claude Code 生态、在 WorkBuddy 跑不通（2 个）**：`claude-handoff`（直接调 `claude --bg`）、`git-guardrails-claude-code`（写 `.claude/settings.json` 的 hooks）
-- **上游未发布且无任何技能引用（2 个）**：`perfect-docs`、`software-factory`
+> **其中 2 个只在 Claude Code 里生效**：`claude-handoff`（调 `claude --bg` 起后台 agent）、`git-guardrails-claude-code`（往 `.claude/settings.json` 写 hooks）。
+> 它们照样收进仓库——在 Claude Code 里克隆本仓库就是全套齐全的；换到别的平台装了既不报错也不触发，因为它们依赖的是 Claude Code 的 hook 机制和 CLI。
+> 只想要能跨平台跑的那批，复制时跳过这两个目录即可（下面第三步有具体做法）。
 
 本仓库的中文版经过逐技能比对审查（对照上游 40 个英文原文），已修正：`chief-of-staff` 按上游当前版重译（恢复 4 条委派引用边）、`diagnosing-bugs` / `grilling` / `prototype` 补充中文口语触发词、`scaffold-exercises` / `migrate-to-shoehorn` / `setup-ts-deep-modules` 降低中英混排密度。
 
 - 正式技能 27 个：`engineering/` 20 个 + `productivity/` 7 个
-- 实验性技能 6 个（`in-progress/`，beta，可能随时变更）：`chief-of-staff`、`loop-me`、`setup-ts-deep-modules`、`writing-beats`、`writing-fragments`、`writing-shape`
-- 低频工具 3 个（`misc/`）：`migrate-to-shoehorn`、`scaffold-exercises`、`setup-pre-commit`
+- 实验性技能 7 个（`in-progress/`，beta，可能随时变更）：`chief-of-staff`、`claude-handoff`、`loop-me`、`setup-ts-deep-modules`、`writing-beats`、`writing-fragments`、`writing-shape`
+- 低频工具 4 个（`misc/`）：`git-guardrails-claude-code`、`migrate-to-shoehorn`、`scaffold-exercises`、`setup-pre-commit`
 
 导航技能用 `ask-matt`（见第四节），上游不再提供独立的 menu 技能。
 
-> **仓库技能总数 41 个** = 你的 5 个（4 个原创 + 1 个引入整合）+ Matt 中文技能 36 个。
+> **仓库技能总数 43 个** = 你的 5 个（4 个原创 + 1 个引入整合）+ Matt 中文技能 38 个。
 
 ---
 
 ## 三、怎么装到自己的电脑？（小白 step by step）
 
-### 第 1 步：找到 WorkBuddy 的技能目录
+### 第 1 步：找到你的 AI 工具的 skills 目录
 
-技能要放进下面这个目录（没有就自己建一个）：
+各家工具都是「用户主目录下一个以工具名命名的隐藏文件夹 + `/skills/`」，没有就自己建一个：
 
-| 系统 | 目录路径 |
-|------|----------|
-| Windows | `C:\Users\你的用户名\.workbuddy\skills\` |
-| macOS / Linux | `~/.workbuddy/skills/` |
+| 工具 | 用户级 skills 目录 |
+|------|-------------------|
+| WorkBuddy | `~/.workbuddy/skills/`（Windows：`C:\Users\你的用户名\.workbuddy\skills\`） |
+| Claude Code | `~/.claude/skills/`；放进某个项目则用 `<项目>/.claude/skills/` |
+| Qoder | `~/.qoder-cn/skills/` |
+| Cursor / Codex / Gemini CLI 等 | 通常为 `~/.<工具名>/skills/`，以各自文档为准 |
 
-> 小提示：路径里的 `.workbuddy` 是个**隐藏文件夹**，文件管理器里默认看不见，直接地址栏粘贴路径就能进。
+> 小提示：带点号的文件夹是**隐藏文件夹**，文件管理器里默认看不见，地址栏直接粘贴路径就能进。
 >
-> 其它工具同理：装到各自 skills 目录即可，例如 Qoder 为 `~/.qoder-cn/skills/`，Claude Code 为 `.claude/skills/`。技能内部用「本技能目录」相对定位，不依赖固定安装路径。
+> 技能内部一律用「本技能目录」做相对定位，**不依赖固定安装路径**，所以同一套技能可以同时装进多个平台，互不干扰。
 
 ### 第 2 步：把技能文件夹复制进去
 
 **方式 A：全部装（最简单，推荐先这样）**
 
-把本仓库 `skills/` 目录下的**所有子文件夹**整体复制到你上面的 `skills/` 目录里：
+把本仓库 `skills/` 目录下的**所有子文件夹**整体复制过去。先把目标目录填进变量，后面几条命令都能复用：
 
 ```bash
-# Windows（在仓库目录下执行，PowerShell 或 Git Bash 都行）
-cp -r skills/* "$HOME/.workbuddy/skills/"
+# 按你用的平台留一行、注掉其余（Windows 用 Git Bash 或 WSL 跑）
+SKILLS_DIR="$HOME/.workbuddy/skills"    # WorkBuddy
+# SKILLS_DIR="$HOME/.claude/skills"     # Claude Code
+# SKILLS_DIR="$HOME/.qoder-cn/skills"   # Qoder
 
-# macOS / Linux
-cp -r skills/* ~/.workbuddy/skills/
+# 全装
+cp -r skills/* "$SKILLS_DIR/"
 ```
+
+> 只想装跨平台能跑的那批，跳过两个 Claude Code 专用技能：
+> `for d in skills/*/; do case "$(basename "$d")" in claude-handoff|git-guardrails-claude-code) continue;; esac; cp -r "$d" "$SKILLS_DIR/"; done`
 
 **方式 B：只装一部分（更轻量）**
 
@@ -95,23 +103,21 @@ cp -r skills/* ~/.workbuddy/skills/
 
 ```bash
 # 只装 Matt 技能（示例，可自己挑）
-cp -r skills/ask-matt skills/grill-me skills/to-spec skills/to-tickets "$HOME/.workbuddy/skills/"
+cp -r skills/ask-matt skills/grill-me skills/to-spec skills/to-tickets "$SKILLS_DIR/"
+
 # 别忘了你自己的技能
-cp -r skills/extended-thinking "$HOME/.workbuddy/skills/"
-cp -r skills/vs-dep "$HOME/.workbuddy/skills/"
-cp -r skills/general-fast-vue "$HOME/.workbuddy/skills/"
-cp -r skills/ydfc "$HOME/.workbuddy/skills/"
-cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
+cp -r skills/extended-thinking skills/vs-dep skills/general-fast-vue \
+      skills/ydfc skills/ub-mode "$SKILLS_DIR/"
 ```
 
 > 注意：Matt 技能与上游英文版**同名**，如果你另外装过 `mattpocock/skills` 英文原版，同机并存会撞名，二选一。
 >
 > `general-fast-vue` 带五个 Python 闸门脚本，想用它们需要本机有 Python；不用脚本也不影响 AI 加载技能本身。
 
-### 第 3 步：让 WorkBuddy 认出来
+### 第 3 步：让 AI 工具认出来
 
-- **WorkBuddy**：复制完**一般不用重启**，下一轮对话就自动发现新技能了。
-- 如果没生效，关掉重开 WorkBuddy 一次即可。
+- 多数工具**复制完不用重启**，下一轮对话就会自动发现新技能。
+- 如果没生效，把工具完全退出再打开一次即可（技能列表一般在启动时扫描一次）。
 
 ---
 
@@ -126,7 +132,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 ### 类型 2：【召唤型】—— 你得点名它才跑
 
-这类技能必须你**主动叫名字**才会用。怎么叫？在 WorkBuddy 里输入斜杠 + 技能名：
+这类技能必须你**主动叫名字**才会用。怎么叫？在对话输入框里打斜杠 + 技能名：
 
 ```
 /grill-me
@@ -134,7 +140,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 或者自然语言也行："用一下 grill-me 技能"。
 
-> 36 个里"召唤型"有 22 个，全背下来不现实。**解决办法：用 `ask-matt` 当导航。**
+> 38 个里"召唤型"有 23 个，全背下来不现实。**解决办法：用 `ask-matt` 当导航。**
 
 ### 强烈推荐：用 `ask-matt` 当导航
 
@@ -142,7 +148,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 - 你**只记它一个名字**即可。
 - 遇到场景不知道用哪个，直接问它："我要做 X，该用哪个技能？"
-- 它会从 36 个里挑出**唯一最合适**的那个，并告诉你该怎么叫它。
+- 它会从 38 个里挑出**唯一最合适**的那个，并告诉你该怎么叫它。
 
 **新手最小配置（记 3 个就够用）：**
 1. `ask-matt` —— 导航，问它"用哪个"
@@ -153,7 +159,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 > **在线速查表**：不想翻这份 README 时，直接看
 > <https://www.workbuddy.cn/space/d/leY11Vw6aITjZGM75MwrV5>
-> ——36 个技能按「要点名 / 自动跑」两栏列全，每个都写了"它是干嘛的"和"什么时候用"。
+> ——按「要点名 / 自动跑」两栏列全，每个都写了"它是干嘛的"和"什么时候用"。
 
 ---
 
@@ -171,7 +177,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 
 > `ub-mode` 是**引入并裁剪整合**的社区规则集（源自 [@poteto](https://github.com/poteto) 的 `poteto-mode`/`pstack`，配套工具为 [unclebob/crapper](https://github.com/unclebob/crapper)、[dryer](https://github.com/unclebob/dryer)、[mutator](https://github.com/unclebob/mutator)），仓库内保留其 MIT LICENSE（版权归 Robert C. Martin）。
 
-### Matt Pocock 技能集 · 自动触发（14 个，场景对上 AI 自己跑）
+### Matt Pocock 技能集 · 自动触发（15 个，场景对上 AI 自己跑）
 
 | 技能名 | 一句话用途 |
 |--------|------------|
@@ -189,8 +195,9 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 | `migrate-to-shoehorn` | 把测试里的 `as` 断言迁到 shoehorn（`misc/` 低频） |
 | `scaffold-exercises` | 生成练习目录骨架并过 lint（`misc/` 低频） |
 | `setup-pre-commit` | 配 Husky + lint-staged + 类型检查 + 测试（`misc/` 低频） |
+| `git-guardrails-claude-code` | 配 Claude Code hooks，在危险 git 命令执行前拦截（`misc/` 低频，**仅 Claude Code 生效**） |
 
-### Matt Pocock 技能集 · 手动召唤（22 个，必须点名 `/技能名` 才跑）
+### Matt Pocock 技能集 · 手动召唤（23 个，必须点名 `/技能名` 才跑）
 
 | 技能名 | 一句话用途 | 你可以直接说的触发短语 |
 |--------|------------|------------------------|
@@ -198,6 +205,7 @@ cp -r skills/ub-mode "$HOME/.workbuddy/skills/"
 | `grill-me` | 严酷拷问你的想法 / 方案，找漏洞 | "拷问我"、"挑战一下我的方案" |
 | `grill-with-docs` | 同 grill-me，但边问边产出 ADR 和词汇表 | "边问边出文档" |
 | `handoff` | 把当前对话压缩成交接文档，给另一个 agent | "写个交接文档" |
+| `claude-handoff` | 写交接文档，并直接起一个后台 agent 立刻接手（beta，**仅 Claude Code 生效**） | "交给下一个 agent" |
 | `implement` | 按规格说明或工单去实现代码 | "按这个 spec 实现" |
 | `implement-spec` | 按 spec 拆 ticket，并行派 implementer 子代理实现 | "按这份 spec 实现全部" |
 | `improve-codebase-architecture` | 扫描架构、找"加深模块"机会，出可视化报告 | "审查架构"、"找出浅模块" |
@@ -233,8 +241,9 @@ skills-collection/
     ├── ask-matt/             # Matt 技能 · 中文（导航）
     ├── code-review/          # Matt 技能 · 中文（engineering 20 个 + productivity 7 个）
     ├── ...                   # 其余 Matt 正式技能，名字与上游一致、无 -zh 后缀
-    ├── chief-of-staff/       # Matt 实验性技能（in-progress 6 个，beta）
-    ├── setup-pre-commit/     # Matt 低频工具（misc 3 个）
+    ├── chief-of-staff/       # Matt 实验性技能（in-progress 7 个，beta）
+    ├── claude-handoff/       # └ 仅 Claude Code 生效（另一个是 git-guardrails-claude-code）
+    ├── setup-pre-commit/     # Matt 低频工具（misc 4 个）
     └── （每个技能文件夹里：SKILL.md + 可能的 references/ 等）
 ```
 
@@ -253,11 +262,11 @@ skills-collection/
 
 **Q2：装完没反应 / AI 不用这个技能？**
 - 召唤型技能：确认你是**用 `/技能名` 点名**叫它的（自动型才不需要）。
-- 通用：复制后重开一次 WorkBuddy。
-- 确认文件夹直接放在 `~/.workbuddy/skills/` 下，且里面有 `SKILL.md`。
+- 通用：复制后把工具重开一次。
+- 确认文件夹直接放在 skills 目录的**第一层**（别再套一层同名目录），且里面有 `SKILL.md`。
 
 **Q3：技能之间会打架吗？**
-不会。你自己的 `extended-thinking` / `vs-dep` / `general-fast-vue` / `ydfc` / `ub-mode` 和 Matt 那套名字完全不同。WorkBuddy 按"文件夹名 + SKILL.md 里的 name 字段"识别，互不影响。
+不会。你自己的 `extended-thinking` / `vs-dep` / `general-fast-vue` / `ydfc` / `ub-mode` 和 Matt 那套名字完全不同。各家工具都按"文件夹名 + SKILL.md 里的 name 字段"识别，互不影响。
 
 > 唯一的"分工协作"是：`general-fast-vue` 与 Matt 的 `fullstack-vf` 都覆盖全栈搭建。
 > 两者已互相标注了适用边界——**纯 CRUD 后台**用 `fullstack-vf`，**数据批处理进指标库**用 `general-fast-vue`（它还额外含读写分层与云端部署裁决）。
